@@ -10,6 +10,6 @@ U v8 root direktorijumu pokrenuti build za cross compile na sledeci nacin:
     export CXXFLAGS = -march=armv6 -mfpu=vfp -mfloat-abi=hard
     export CXX=/path/to/cross-compile-g++
     export LINK=/path/to/cross-compile-g++
-    make arm.release armv7=false hardfp=on snapshot=off armfpu=vfp armfloatabi=hard
+    make arm.release arm_version=6 armfpu=vfp armfloatabi=hard
 
 
