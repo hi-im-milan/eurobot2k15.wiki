@@ -4,7 +4,12 @@ Zbog nekog bug-a u biblioteci nece da radi kako valja sa najnovijom verzijom ker
 
 Posle toga skinuti v8 sa https://chromium.googlesource.com/v8/v8.git. 
 
-U v8 root direktorijumu pokrenuti build za cross compile na sledeci nacin:
+U v8 root direktorijumu pokrenuti build na sledeći način za host mašinu:
+
+    make dependencies
+    make x64.debug
+
+Ako sve prođe bez problema build za cross compile se pokreće na sledeći način:
 
     export CXX=/path/to/cross-compile-g++
     export LINK=/path/to/cross-compile-g++
