@@ -47,7 +47,7 @@ kreirati Makefile u source direktorijumu modula i u njega kopirati ( bice upload
 
 - kopajliranje  
 
-     make 
+     `make` 
 
 ### Insmodovanje 
 - prebaciti kernel modul u raspberry pi (raspicommrs485.ko) i insmodovati 
@@ -79,7 +79,7 @@ i proveriti da li je generisan file tj da li postoji u sistemu /dev/ttyRPC
     `nano /etc/modules`
  
     `...`     
-    `raspicommrs485`
+    `raspicommrs485`      
     `...`    
 
 - pokrenuti depmod i modprobe 
