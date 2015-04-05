@@ -6,7 +6,7 @@ Posle toga skinuti v8 sa https://github.com/v8/v8.git.
 
 U v8 root direktorijumu pokrenuti build na sledeći način za host mašinu:
 
-    make dependencies
+    make builddeps
     make x64.debug
 
 Ako sve prođe bez problema build za cross compile se pokreće na sledeći način:
