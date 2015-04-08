@@ -13,6 +13,7 @@ Ako sve prođe bez problema build za cross compile se pokreće na sledeći nači
 
     export CXX=/path/to/cross-compile-g++
     export LINK=/path/to/cross-compile-g++
+    export CC=/path/to/cross-compile-gcc
     make arm.release arm_version=6 armfpu=vfp armfloatabi=hard
 
 
@@ -20,5 +21,5 @@ Ako sve prođe bez problema build za cross compile se pokreće na sledeći nači
 
 NOTE*  
 
-verzija gcc-a i arm-gcc-a moraju biti iste !    
+verzije gcc-a i arm-gcc-a moraju biti iste !    
 (radili smo sa gcc-4.8.2 , sa gcc-4.9.1 nije radilo jer je arm-linux-gnueabihf-gcc 4.8.2) 
