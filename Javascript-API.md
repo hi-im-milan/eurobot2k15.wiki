@@ -53,5 +53,4 @@ Stanja mogu biti:
 * Suspended - task ne moze trenutno da se izvrsi jer mu nedostaju neki uslovi
 
 Da bi task ušao u red za izvršavanje potrebno je uraditi `Manager.updateState("Ready");`.
-
-##Spisak stanja ko
+Task počinje uvek u stanju Suspended.
