@@ -11,24 +11,6 @@ Mehanizam za logovanje je dostupan i u javascriptu preko globalnog objekta `Logg
 2. `Logger.warning(message)`
 3. `Logger.error(message)`
 
-##Primer javascript taska:
-
-    Logger.debug("Starting task");
-
-    function onRun(){
-	Logger.debug("Task started");
-    }
-
-
-    function onPause(){
-	Logger.debug("Task paused");
-    }
-
-    var a=35;
-    var b=7;
-    var c=a+b;
-    Logger.debug("The answer is: "+c);
-
 #Slanje komandi
 
 Komanda se šalje tako što se prvo kreira objekat koji opisuje akciju i pozove se funkcija `Command.send`, funkciji se moraju proslediti i dva parametra - funkcije koje će biti pozvane u slučaju uspešnog ili neuspešnog izvršavanja komande. Moguće je dodati i treću opcionu funkciju koja služi za progress.
@@ -60,3 +42,16 @@ Notifikacije služe za sakupljanje informacija o stanju na terenu. Task može da
 > MotionNotification
 
 `direction`, `orientation`, `x`, `y`, `speed`, `state`.
+
+#Podešavanje stanja taska
+Svaki task mora da bi se mogao pokrenuti mora obavestiti sistem o svom trenutnom stanju. Na osnovu stanja koje task sam odredi i prioriteta koji je zadat task manager će odlučiti koji task da pokrene. Postavljanje željenog stanja se radi pozivom funkcije `Manager.updateState(stanje)`.
+
+Stanja mogu biti:
+* Ready - svi uslovi su ispunjeni da bi se task izvrsavao
+* Finished - task je zavrsio sve sto je mogao
+* Impossible - task nije zavrsio, ali saznao je da je nemoguce da odradi svoj zadatak
+* Suspended - task ne moze trenutno da se izvrsi jer mu nedostaju neki uslovi
+
+Da bi task ušao u red za izvršavanje potrebno je uraditi `Manager.updateState("Ready");`.
+
+##Spisak stanja ko
