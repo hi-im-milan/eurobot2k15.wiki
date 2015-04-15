@@ -27,6 +27,26 @@ Ovde se nalazi spisak objekata koje je moguće kreirati i poslati kao komandu.
 7. `SetSpeedMotion(speed)` Setuje se brzina kretanja robota. Vrednost moze biti od 1-255. Normalna brzina je 100.
 8. `SetPosition(x, y)` Postavlja se pozicija robota na x,y koordinatu.
 9. `GetMotionState()` Salje se robotu zahtev za ocitavanje trenutnog stanja
+10. `ActuatorCommand("executor","action")` Salje executoru ( oderenjen parametrom) akciju ( odrenjenu parametrom) 
+
+### Parametri za ActuatorCommand
+
+executor:    
+1. `LiftLeft`  
+2. `LiftRight`    
+3. `Popcorn`     
+4. `Flap`   
+
+action za lift executore:  
+1. `StartGetting`    
+2. `StopGetting`    
+3. `Unload`    
+
+action za flap executor:     
+1. `KickLeft`   
+2. `KickRight`    
+3. `UnkickLeft`   
+4. `UnkickRight`     
 
 ##Odgovori na komande sa poljima
 Neki odgovori na komande se pozivaju bez parametara a kod nekih je moguće i isčitati vrednosti.
