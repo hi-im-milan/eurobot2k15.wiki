@@ -48,6 +48,10 @@ action za flap executor:
 3. `UnkickLeft`   
 4. `UnkickRight`     
 
+action za pocorn executor:     
+1. `Get`     
+2. `Unload`    
+
 ##Odgovori na komande sa poljima
 Neki odgovori na komande se pozivaju bez parametara a kod nekih je moguće i isčitati vrednosti.
 Spisak polja koja se mogu isčitati kao odgovor od komandi.
