@@ -4,7 +4,7 @@ U configu.xml nalaze se podesavanje pozicija za motore i razna vremena. Ovaj xml
 Tokom samog projekta bice dve validne postavke ovih fileova tj na raspberry-ima gde se isti i koriste. 
 Eventualno njihova kopija bice na githubu.    
 
-### primer sa objasnjenjima 
+### primer sa objasnjenjem  
 
 za izemnu bilo koje vrednosti potrebo je izmeniti i ponovo pokrenuti aplikaciju.
 
