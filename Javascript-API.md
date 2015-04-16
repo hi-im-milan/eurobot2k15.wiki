@@ -48,7 +48,7 @@ action za flap executor:
 3. `UnkickLeft`   
 4. `UnkickRight`     
 
-action za pocorn executor:     
+action za popcorn executor:     
 1. `Get`     
 2. `Unload`    
 
