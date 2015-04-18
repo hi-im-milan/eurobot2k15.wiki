@@ -37,6 +37,8 @@ executor:
 2. `LiftRight`    
 3. `Popcorn`     
 4. `Flap`   
+5. `EnemyDetector`    
+6. `Carpet`
 
 action za lift executore:  
 1. `StartGetting`    
@@ -53,6 +55,15 @@ action za popcorn executor:
 1. `Get`     
 2. `Unload`    
 
+action za enemy detector executor:       
+1. `StartBrkon`     
+2. `StopBrkon`      
+3. `StartBeacon`     
+4. `StopBeacon`
+
+action za Carpet executor:      
+1. `Leave`      
+
 ##Odgovori na komande sa poljima
 Neki odgovori na komande se pozivaju bez parametara a kod nekih je moguće i isčitati vrednosti.
 Spisak polja koja se mogu isčitati kao odgovor od komandi.
@@ -67,6 +78,14 @@ Notifikacije služe za sakupljanje informacija o stanju na terenu. Task može da
 > MotionNotification
 
 `direction`, `orientation`, `x`, `y`, `speed`, `state`.
+
+> EnemyDetectedNotification
+
+`type` (Brkon=1, Beacon=2, Sensor=3), `angle` (0 stepeni je pravo ispred robota), `detected` (true, false)
+
+> LiftNotification
+
+`side` (right=1, left=2), `count`.
 
 #Podešavanje stanja taska
 Svaki task mora da bi se mogao pokrenuti mora obavestiti sistem o svom trenutnom stanju. Na osnovu stanja koje task sam odredi i prioriteta koji je zadat task manager će odlučiti koji task da pokrene. Postavljanje željenog stanja se radi pozivom funkcije `Manager.updateState(stanje)`.
