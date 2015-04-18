@@ -28,6 +28,7 @@ Ovde se nalazi spisak objekata koje je moguće kreirati i poslati kao komandu.
 8. `SetPosition(x, y)` Postavlja se pozicija robota na x,y koordinatu.
 9. `GetMotionState()` Salje se robotu zahtev za ocitavanje trenutnog stanja
 10. `ActuatorCommand("executor","action")` Salje executoru ( oderenjen parametrom) akciju ( odrenjenu parametrom) 
+11. `SleepCommand(milliseconds)` Napravi se delay za zadati broj milisekundi i posle toga se pozove success funkcija.
 
 ### Parametri za ActuatorCommand
 
