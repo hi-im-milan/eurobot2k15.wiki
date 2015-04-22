@@ -23,7 +23,7 @@ Ovde se nalazi spisak objekata koje je moguće kreirati i poslati kao komandu.
 3. `RotateTo(angle)` Robot se rotira na ugao `angle stepeni.
 4. `MoveToPosition(x, y)` Robot odlazi na poziciju sa koordinatama x i y.
 5. `MoveArc(x,y,angle)` Robot se krece oko tacke x,y za ugao angle.
-6. `StopMovement()` Robot prekida kretanje.
+6. `StopMovement(hard)` Robot prekida kretanje, moguce je poslati true ili false koji oznacavaju da li je soft ili hard reset. Ako se nista ne prosledi bice hard reset.
 7. `SetSpeedMotion(speed)` Setuje se brzina kretanja robota. Vrednost moze biti od 1-255. Normalna brzina je 100.
 8. `SetPosition(x, y)` Postavlja se pozicija robota na x,y koordinatu.
 9. `GetMotionState()` Salje se robotu zahtev za ocitavanje trenutnog stanja
