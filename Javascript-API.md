@@ -39,6 +39,7 @@ executor:
 4. `Flap`   
 5. `EnemyDetector`    
 6. `Carpet`
+7. `LiftCenter`
 
 action za lift executore:  
 1. `StartGetting`    
@@ -64,6 +65,10 @@ action za enemy detector executor:
 action za Carpet executor:      
 1. `Leave`      
 
+action za LiftCenter executor:      
+1. `Get`      
+2. `Unload`      
+     
 ##Odgovori na komande sa poljima
 Neki odgovori na komande se pozivaju bez parametara a kod nekih je moguće i isčitati vrednosti.
 Spisak polja koja se mogu isčitati kao odgovor od komandi.
