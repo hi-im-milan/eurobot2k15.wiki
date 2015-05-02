@@ -103,3 +103,147 @@ Stanja mogu biti:
 
 Da bi task ušao u red za izvršavanje potrebno je uraditi `Manager.updateState("Ready");`.
 Task počinje uvek u stanju Suspended.
+
+#Utils api
+U utils.js se nalaze metode i objekti koji omogućuju jednostavnije pisanje taskova i dostupni su u svakoj skripti.
+
+##CommandChain
+Radi lakšeg pisanja logike i zadavanja komandi može se koristiti lanac komandi. Prva komanda u lancu se zadaje pozivom `CommandChain()` funkcije kojoj se prosledi komanda (može biti komanda kao u `Command.send()` ili funkcija). `CommandChain()` vraća `CommandChainNode` objekat koji poseduje skup metoda pomoću kojih se kreira lanac (većina takođe vraćaju `CommandChainNode` tako da je moguće ulančavanje). Pozivom `execute()` metode počinje izvršavanje lanca od početka, kada se komanda uspešno izvrši izvršava se sledeći čvor ako postoji. Ukoliko se komanda ne izvrši uspešno poziva se `failure_callback` ako je definisan (ako nije izvršava se naredni čvor kao da je komanda uspela).
+
+```javascript
+CommandChain(new SetSpeedMotion(50))
+.then(new MoveToPosition(x,y))
+.then(new RotateTo(90))
+.execute();
+```
+
+Kada je komanda objekat (kao u `Command.send()`) moguće je podesiti `progress_callback` pozivom metode progress nad odgovarajućim čvorom.
+
+```javascript
+CommandChain(new MoveToPosition(x,y))
+.progress(function(msg)
+{
+    Logger.debug(msg.x+' '+msg.y);
+})
+.execute();
+```
+
+Kada je komanda funkcija ona se izvršava kada čvor dođe na red za izvršavanje i kada se izvrši komanda se tretira kao uspela. Može biti bez parametara ili može da sadrži parametar result koji predstavlja rezultat prethodne komande. Takođe funkcija može vratiti rezultat koji će biti prosleđen narednoj komandi. Ako funkcija baci izuzetak `'command_error'` tretiraće se kao da komanda nije uspešno izvršena. `this` u funkciji predstavlja čvor trenutne komande, tako da je moguće izmeniti lanac komandi unutar nje.
+
+```javascript
+CommandChain(new MoveToPosition(x,y))
+.then(GetMotionState())
+.then(function(motion_state)
+{
+    if(motion_state.x > 1000)
+    {
+        this
+        .then(new MoveToPosition(x,y)); // umetni komandu u lanac
+    }
+    else
+    {
+        throw 'command_error'; // failure
+    }
+})
+.execute();
+```
+
+U funkciji koja predstavlja `failure_callback` `this` takođe predstavlja trenutni čvor, tako da je moguće vršiti izmene na lancu i vratiti 'continue' nakon čega će se nastaviti izvršavanje lanca od sledeće komande (kao da je komanda zapravo uspela).
+
+```javascript
+CommandChain(new MoveToPosition(x,y))
+.failure(function() // ako ne uspe MoveToPosition
+{
+    if(uslov)
+    {
+        this
+        .then(new MoveForward(750)); // idi jos napred 750
+        return 'continue';
+    }
+})
+.execute();
+```
+
+Moguće je i pokrenuti izvršavanje komandi paralelno tako što se pokrenu dva lanca komandi u isto vreme.
+
+```javascript
+CommandChain(new ActuatorCommand('LiftLeft','Unload')).execute();
+CommandChain(new ActuatorCommand('LiftRight','Unload')).execute();
+```
+
+Metode koje postoje u `CommandChainNode` su sledeće:
+
+* `then(next_object)` - Dodaje sledeću komandu (`next_object`) u lanac nakon trenutnog čvora i vraća novi čvor. `next_object` može biti komanda kao u `Command.send()`, funkcija ili drugi lanac komandi. Ukoliko se vrši ulančavanje u sredinu lanca (unutar neke komandne funkcije u sred lanca) komanda se umeće u lanac i nasleđuje `failure_callback` prethodne komande.
+* `failure(failure_callback)` - Podešava `failure_callback` za trenutni čvor i vraća trenutni čvor.
+* `progress(progress_callback)` - Podešava `progress_callback` za trenutni čvor i vraća trenutni čvor.
+* `catch(failure_callback)` - Podešava `failure_callback` za trenutni čvor i sve prethodne ukoliko nemaju već podešen i vraća trenutni čvor.
+```javascript
+CommandChain(new SetSpeedMotion(50))
+.then(new MoveToPosition(x,y))
+.then(new RotateTo(90))
+.failure(function()
+{
+   // ako bas ne uspe na RotateTo(90)
+})
+.then(new MoveForward(100))
+.catch(error) // pozovi error ako ne uspe bilo šta sem RotateTo(90)
+.execute();
+```
+* `ignore_failure()` - Ignoriše se neuspeh za ovu komandu, poziva se sledeća komanda bez obzira na ishod.
+```javascript
+CommandChain(new SetSpeedMotion(50))
+.then(new MoveForward(100)).ignore_failure() // nastavi dalje cak i ako ne stigneš 100 napred
+.then(new RotateTo(90))
+.catch(error) // za ostale neuspehe pozovi error
+.execute();
+```
+* `abort()` - Prekida dalje izvršavanje lanca.
+```javascript
+CommandChain(new MoveForward(750))
+.then(function()
+{
+    if(should_abort)
+    {
+        this.abort(); // prekini dalje izvršavanje
+    }
+}
+.then(new RotateTo(90)) // neće se izvršiti ako je should_abort
+.execute();
+```
+* `alter(next_object)` - Menja lanac, ostatak lanca se odbacuje i nadovezuje se nova komanda ili lanac komandi (kao `abort()`, pa onda `then()`).
+```javascript
+CommandChain(new MoveForward(750))
+.then(function()
+{
+    if(should_alter)
+    {
+        this.alter(new RotateTo(270)); // rotiraće se na 270 umesto na 90
+    }
+}
+.then(new RotateTo(90)) // neće se izvršiti ako je should_alter
+.execute();
+```
+* `execute()` - Počinje izvršavanje lanca od početka.
+
+##Task
+Objekat koji sadrži metode za lakše rukovanje stanjima zadatka.
+
+* `sleeping` - boolean da li je task uspavan pomoću metoda u Task objektu.
+* `wake_up_after(timeout, wake_up)` - Suspenduje task i pokreće wake_up funkciju nakon određenog vremena (timeout), sleeping je true u međuvremenu.
+* `ready_after(timeout)` - Suspenduje task i prebacuje ga u "Ready" stanje nakon određenog vremena.
+
+##Commands
+Pomoćni objekat koji sadrži metode koje se mogu proslediti u lanac komandi.
+
+* `do_nothing()` - Prazna funkcija.
+* `finish_task()` - Prebacuje stanje taska u "Finished".
+* `suspend_task()` - Prebacuje stanje taska u "Suspended".
+* `wake_up_after(timeout, wake_up)` - Isto kao Task.wake_up_after.
+* `ready_after(timeout)` - Isto kao Task.ready_after.
+```javascript
+CommandChain(new MoveForward(750))
+.then(new RotateTo(90))
+.then(Commands.finish_task) // kad završiš rotaciju završi zadatak
+.catch(Commands.ready_after(5000)) // ako dođe do greške suspenduj na 5 sekundi
+.execute();
+```
