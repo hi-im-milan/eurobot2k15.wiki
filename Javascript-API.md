@@ -173,7 +173,7 @@ CommandChain(new ActuatorCommand('LiftRight','Unload')).execute();
 
 Metode koje postoje u `CommandChainNode` su sledeće:
 
-* `then(next_object)` - Dodaje sledeću komandu (`next_object`) u lanac nakon trenutnog čvora i vraća novi čvor. `next_object` može biti komanda kao u `Command.send()`, funkcija ili drugi lanac komandi. Ukoliko se vrši ulančavanje u sredinu lanca (unutar neke komandne funkcije u sred lanca) komanda se umeće u lanac i nasleđuje `failure_callback` prethodne komande.
+* `then(next_object)` - Dodaje sledeću komandu (`next_object`) u lanac nakon trenutnog čvora i vraća novi čvor. `next_object` može biti komanda kao u `Command.send()`, funkcija ili drugi lanac komandi. Ukoliko se vrši ulančavanje u sredinu lanca (unutar neke komandne funkcije u sred lanca) komanda se umeće u lanac i nasleđuje `failure_callback` prethodne komande (osim ako se umeće novi lanac komandi, u tom slučaju se `failure_callback` ne nasleđuje).
 * `failure(failure_callback)` - Podešava `failure_callback` za trenutni čvor i vraća trenutni čvor.
 * `progress(progress_callback)` - Podešava `progress_callback` za trenutni čvor i vraća trenutni čvor.
 * `catch(failure_callback)` - Podešava `failure_callback` za trenutni čvor i sve prethodne ukoliko nemaju već podešen i vraća trenutni čvor.
