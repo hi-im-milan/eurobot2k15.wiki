@@ -107,8 +107,60 @@ Task počinje uvek u stanju Suspended.
 #Utils api
 U utils.js se nalaze metode i objekti koji omogućuju jednostavnije pisanje taskova i dostupni su u svakoj skripti.
 
+##Geometry
+Postoji definisana klasa `Point2D` koja sadrži x i y koordinate. U `Geometry` objektu se nalaze par korisnih metoda za rad sa 2D tačkama:
+* `euclid_dist(point1, point2)` - Vraća rastojanje među tačkama `point1` i `point2`.
+* `nearest_point(current_position, points)` - Vraća tačku iz niza tačaka `points` koja je najbliža tački `current_position`.
+```
+Geometry.nearest_point(new Point2D(0,0), [new Point2D(1,1), new Point2D(50,50)]); // vraca {'x':1, 'y':1} (najblizu iz niza)
+```
+
+##Motion
+`Motion` objekat poseduje metodu `invert_x(points)` koja prima objekat (mapu) imenovanih tačaka i vraća isti takav objekat u kome su sve x koordinate pomnožene sa -1.
+```
+var yellow_positions =
+{
+	'prva_tacka':{'x':-790, 'y':1050},
+	'druga_tacka':{'x':123, 'y':234},
+};
+var green_points = Motion.invert_x(yellow_positions); 
+```
+Ako se centar koordinatnog sistema uzme tako da je teren simetričan u odnosu na y osu, moguće je zadati tačke samo za jednu stranu, dok se za drugu samo invertuje x koordinata. Napomena: Zbog fizičkih nepravilnosti stola, on često nije potpuno simetričan, tako da, ukoliko je potrebna veća preciznost, moraju se izvršiti određene korekcije koordinata ili zadati poseban set tačaka za različite strane.
+
+`Motion` poseduje i set konstanti koje se mogu proslediti komandi za kretanje i koje određuju smer, a to su `FORWARD`, `BACKWARD` i `AUTO`. `AUTO` bi trebalo da zadaje smer kretanja na tačku, tako da se robot rotira za najmanji ugao od trenutne orijentacije ka odredišnoj tački (ova funkcionalnost nije još implementirana u C++, tako da je ova konstanta za sada jednaka `FORWARD`).
+
+##Config i setup
+Na početku svakog taska se poziva funkcija `onSetup(color)` kojoj se prosleđuje boja (strana) sa koje robot kreće u tekućem meču. Ova funkcija je već definisana u utils.js (uključena u svaki task) i na početku taska smešta vrednost boje u `Config` objekat i potom poziva funkciju `Config.setup()` ukoliko je definisana. Objekat `Config` služi kao pomoćni objekat za skladištenje raznih parametara zadatka na jednom mestu. U ovaj objekat se u samom tasku mogu dodavati razni parametri radi grupisanja. `Config` takođe sadrži i promenljivu `default_speed` definisanu u utils.js koja je na taj način zajednička za sve zadatke. Napomena: Svaki zadatak se izvršava izolovano, tako da promene koje se izvrše u samim skriptama zadataka nisu vidljive ostalim zadacima (za delenje stanja među zadacima videti `set_world_state` i `get_world_state` komande ispod).
+```
+var yellow_positions =
+{
+	'prva_tacka':{'x':-790, 'y':1050},
+	'druga_tacka':{'x':123, 'y':234},
+};
+var green_points = Motion.invert_x(yellow_positions);
+var positions_colored={'YELLOW':yellow_positions, 'GREEN':green_points};
+
+/* 
+zada se funkcija koja ce se izvrsiti na pocetku zadatka, pre pokretanja samog zadataka (onRun), 
+a nakon izvlacenja startnog dzampera (zbog podesavanja prekidaca za boju)
+*/
+Config.setup = function() 
+{
+	// dodaju se podesavanja za tacke i uglove u zavisnosti od vrednosti Config.color
+	Config['positions'] = positions_colored[Config.color];
+	Config['orientations'] = orientations_colored[Config.color];
+}
+
+// *** kasnije u kodu
+Logger.debug("boja je: "+Config.color);
+Logger.debug("x koordinata prve tacke je: "+Config.positions.prva_tacka.x);
+Logger.debug("default brzina je : "+Config.default_speed); 
+// zgodno kada treba vratiti brzinu nazad na default, ista je za sve zadatke i podesava se na jednom mestu u utils.js
+// ***
+``` 
+
 ##CommandChain
-Radi lakšeg pisanja logike i zadavanja komandi može se koristiti lanac komandi. Prva komanda u lancu se zadaje pozivom `CommandChain()` funkcije kojoj se prosledi komanda (može biti komanda kao u `Command.send()` ili funkcija). `CommandChain()` vraća `CommandChainNode` objekat koji poseduje skup metoda pomoću kojih se kreira lanac (većina takođe vraćaju `CommandChainNode` tako da je moguće ulančavanje). Pozivom `execute()` metode počinje izvršavanje lanca od početka, kada se komanda uspešno izvrši izvršava se sledeći čvor ako postoji. Ukoliko se komanda ne izvrši uspešno poziva se `failure_callback` ako je definisan (ako nije izvršava se naredni čvor kao da je komanda uspela).
+Radi lakšeg pisanja logike i zadavanja komandi može se koristiti lanac komandi. Prva komanda u lancu se zadaje pozivom `CommandChain()` funkcije kojoj se prosledi komanda (može biti komanda kao u `Command.send()` ili funkcija). `CommandChain()` vraća `CommandChainNode` objekat koji poseduje skup metoda pomoću kojih se kreira lanac (većina takođe vraćaju `CommandChainNode` tako da je moguće ulančavanje). Pozivom `execute()` metode počinje izvršavanje lanca od početka, kada se komanda uspešno izvrši izvršava se sledeći čvor ako postoji. Ukoliko se komanda ne izvrši uspešno poziva se `failure_callback` ako je definisan, a preostale komande se odbacuju (ako nije definisan `failure_callback` izvršava se naredni čvor kao da je komanda uspela).
 
 ```javascript
 CommandChain(new SetSpeedMotion(50))
@@ -128,7 +180,7 @@ CommandChain(new MoveToPosition(x,y))
 .execute();
 ```
 
-Kada je komanda funkcija ona se izvršava kada čvor dođe na red za izvršavanje i kada se izvrši komanda se tretira kao uspela. Može biti bez parametara ili može da sadrži parametar result koji predstavlja rezultat prethodne komande. Takođe funkcija može vratiti rezultat koji će biti prosleđen narednoj komandi. Ako funkcija baci izuzetak `'command_error'` tretiraće se kao da komanda nije uspešno izvršena. `this` u funkciji predstavlja čvor trenutne komande, tako da je moguće izmeniti lanac komandi unutar nje.
+Kada je komanda funkcija ona se izvršava kada čvor dođe na red za izvršavanje i kada se izvrši komanda se tretira kao uspela. Može biti bez parametara ili može da sadrži parametar result koji predstavlja rezultat prethodne komande. Takođe funkcija može vratiti rezultat koji će biti prosleđen narednoj komandi. Ako funkcija baci izuzetak `'command_error'` tretiraće se kao da komanda nije uspešno izvršena, a ukoliko slučajno baci neki drugi izuzetak, ovaj zadatak će se prebaciti u stanje 'Impossible' i suspendovati. `this` u funkciji predstavlja čvor trenutne komande, tako da je moguće izmeniti lanac komandi unutar nje. Moguće je umetnuti komande pozivom `then()`, prekinuti izvršavanje lanca pozivom `abort()` ili izmeniti ostatak lanca pozivom `alter()`. Ovo je korisno kada je potrebno zadati različite komande na osnovu senzora ili trenutnog stanja na terenu u određenom trenutku u sred lanca komandi (napomena: zadavanje komandi je asinhrono i neblokirajuće, tako da, da bi se deo koda izvršio u sred lanca mora se zadati na ovaj način).
 
 ```javascript
 CommandChain(new MoveToPosition(x,y))
@@ -230,7 +282,7 @@ Objekat koji sadrži metode za lakše rukovanje stanjima zadatka.
 
 * `sleeping` - boolean da li je task uspavan pomoću metoda u Task objektu.
 * `wake_up_after(timeout, wake_up)` - Suspenduje task i pokreće wake_up funkciju nakon određenog vremena (timeout), sleeping je true u međuvremenu.
-* `ready_after(timeout)` - Suspenduje task i prebacuje ga u "Ready" stanje nakon određenog vremena.
+* `ready_after(timeout)` - Suspenduje task i prebacuje ga u "Ready" stanje nakon određenog vremena, sleeping je true u međuvremenu.
 
 ##Commands
 Pomoćni objekat koji sadrži metode koje se mogu proslediti u lanac komandi.
@@ -240,6 +292,10 @@ Pomoćni objekat koji sadrži metode koje se mogu proslediti u lanac komandi.
 * `suspend_task()` - Prebacuje stanje taska u "Suspended".
 * `wake_up_after(timeout, wake_up)` - Isto kao Task.wake_up_after.
 * `ready_after(timeout)` - Isto kao Task.ready_after.
+* `set_world_state(key, value)` - Podešava promenljivu u world_state skupu promenljivih koje opisuju trenutno stanje sveta (terena) i dostupne su u ostalim taskovima i u raspoređivaču. Ove promenljive mogu predstavljati šta je robot pokupio sa terena, šta trenutno drži u sebi, gde je šta istovario itd. i mogu koristiti drugim taskovima ili raspoređivaču za donošenje odluka.
+* `get_world_state(key)` - Preuzima vrednost promenljive iz world_state.
+* `pf_move(point, direction)` - Zadaje komandu za kretanje korišćenjem path finding algoritma za obilaženje prepreka. Default vrednost parametra direction je `Motion.AUTO`.
+* `log_position()` - Ispisuje trenutnu poziciju (x,y) u `Logger.debug`.
 ```javascript
 CommandChain(new MoveForward(750))
 .then(new RotateTo(90))
